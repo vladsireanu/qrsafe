@@ -5,13 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR Safe</title>
-  <script type="importmap">
-  {
-    "imports": {
-      "libsodium-sumo": "https://cdn.jsdelivr.net/npm/libsodium-sumo@0.8.4/dist/modules-sumo-esm/libsodium-sumo.mjs"
-    }
-  }
-  </script>
   <style>
     /* ── Theme tokens (follows system via prefers-color-scheme) ── */
 
@@ -553,9 +546,7 @@
     <div class="bar">
       <p class="label">Generate password</p>
       <div class="toolbar">
-        <button type="button" class="length-btn" data-length="short">Short</button>
-        <button type="button" class="length-btn" data-length="medium">Medium</button>
-        <button type="button" class="length-btn" data-length="long">Long</button>
+        <button type="button" class="length-btn" id="pwd-generate-btn">Generate Password</button>
         <input type="text" id="pwd-output" class="pwd-output" readonly autocomplete="off" spellcheck="false"
           aria-label="Generated password">
         <button type="button" id="pwd-copy-btn" class="copy-btn" disabled>Copy</button>
@@ -565,50 +556,29 @@
   </footer>
 
   <script type="module">
-    import _sodium from 'https://cdn.jsdelivr.net/npm/libsodium-wrappers-sumo@0.8.4/dist/modules-sumo-esm/libsodium-wrappers.mjs';
     import QRCode from 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm';
-    import QrScanner from 'https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner.min.js';
-
-    await _sodium.ready;
-    const sodium = _sodium;
 
     // ── Crypto ──
 
-    const version_len = 1;
-    const version = 199;
-
-    const plaintext_min_len = 0;
-    const plaintext_max_len = 64 * 1024 * 1024;
-
-    const password_regex = /^[ -~]{12,512}$/;
-
-    const argon2id_salt_len = 16;
-    const argon2id_memlimit = 64 * 1024 * 1024;
-    const argon2id_opslimit = 3;
-    const argon2id_algorithm = 2;
-
-    const xchacha20poly1305_nonce_len = 24;
-    const xchacha20poly1305_tag_len = 16;
-    const xchacha20poly1305_key_len = 32;
-
-    const overhead = version_len + argon2id_salt_len + xchacha20poly1305_nonce_len + xchacha20poly1305_tag_len;
-
-    const padding_block_max_len = plaintext_max_len;
-
-    const encrypted_payload_min_len = plaintext_min_len + overhead;
-    const encrypted_payload_max_len = plaintext_max_len + padding_block_max_len + overhead;
+    const VERSION = 198;
+    const SALT_LEN = 16;
+    const IV_LEN = 12;
+    const GCM_TAG_LEN = 16;
+    const PADDING_BLOCK = 512;
+    const PBKDF2_ITERATIONS = 310_000;
+    const HEADER_LEN = 1 + SALT_LEN + IV_LEN;
 
     const DECRYPT_FAILED = 'Decryption failed.';
+    const PASSWORD_MIN_LEN = 3;
+    const PASSWORD_MAX_LEN = 512;
 
-    function assertPasswordForEncrypt(password) {
-      if (!password_regex.test(password)) {
-        throw new Error('Invalid password.');
-      }
-    }
-
-    function assertPasswordForDecrypt(password) {
-      if (!password_regex.test(password)) {
-        throw new Error(DECRYPT_FAILED);
+    function assertPassword(password, forDecrypt) {
+      if (
+        typeof password !== 'string' ||
+        password.length < PASSWORD_MIN_LEN ||
+        password.length > PASSWORD_MAX_LEN
+      ) {
+        throw new Error(forDecrypt ? DECRYPT_FAILED : 'Invalid password.');
       }
     }
 
@@ -626,16 +596,6 @@
       }
 
       throw new Error('Payload must be bytes.');
-    }
-
-    function assertPlaintextBytes(bytes) {
-      if (bytes.length < plaintext_min_len) {
-        throw new Error(`Payload is too short (${bytes.length} bytes, min ${plaintext_min_len}).`);
-      }
-
-      if (bytes.length > plaintext_max_len) {
-        throw new Error(`Payload is too long (${bytes.length} bytes, max ${plaintext_max_len}).`);
-      }
     }
 
     function encryptedPayloadToBytes(encryptedPayload) {
@@ -658,14 +618,8 @@
       throw new Error(DECRYPT_FAILED);
     }
 
-    function assertPaddingBlock(paddingBlock) {
-      if (!Number.isInteger(paddingBlock) || paddingBlock <= 0) {
-        throw new Error('Invalid padding block.');
-      }
-    }
-
-    function padPlaintext(bytes, paddingBlock) {
-      const paddingLen = (paddingBlock - (bytes.length + 1) % paddingBlock) % paddingBlock;
+    function padPlaintext(bytes) {
+      const paddingLen = (PADDING_BLOCK - (bytes.length + 1) % PADDING_BLOCK) % PADDING_BLOCK;
       const padded = new Uint8Array(bytes.length + 1 + paddingLen);
 
       padded.set(bytes);
@@ -688,23 +642,35 @@
       throw new Error(DECRYPT_FAILED);
     }
 
-    function deriveKey(password, salt) {
-      return sodium.crypto_pwhash(
-        xchacha20poly1305_key_len,
-        password,
-        salt,
-        argon2id_opslimit,
-        argon2id_memlimit,
-        argon2id_algorithm
+    async function deriveAesKey(password, salt) {
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+
+      return crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt,
+          iterations: PBKDF2_ITERATIONS,
+          hash: 'SHA-256',
+        },
+        keyMaterial,
+        {name: 'AES-GCM', length: 256},
+        false,
+        ['encrypt', 'decrypt']
       );
     }
 
-    function makeHeader(salt, nonce) {
-      const header = new Uint8Array(1 + salt.length + nonce.length);
+    function makeHeader(salt, iv) {
+      const header = new Uint8Array(HEADER_LEN);
 
-      header[0] = version;
+      header[0] = VERSION;
       header.set(salt, 1);
-      header.set(nonce, 1 + salt.length);
+      header.set(iv, 1 + SALT_LEN);
 
       return header;
     }
@@ -717,79 +683,56 @@
     }
 
     function parseBlob(blob) {
-      if (blob.length < encrypted_payload_min_len || blob.length > encrypted_payload_max_len) {
+      if (blob.length < HEADER_LEN + GCM_TAG_LEN) {
         throw new Error(DECRYPT_FAILED);
       }
 
-      if (blob[0] !== version) {
+      if (blob[0] !== VERSION) {
         throw new Error(DECRYPT_FAILED);
       }
 
-      const salt = blob.slice(1, 1 + argon2id_salt_len);
+      const salt = blob.slice(1, 1 + SALT_LEN);
+      const iv = blob.slice(1 + SALT_LEN, HEADER_LEN);
+      const ciphertext = blob.slice(HEADER_LEN);
 
-      const nonceStart = 1 + argon2id_salt_len;
-      const nonceEnd = nonceStart + xchacha20poly1305_nonce_len;
-
-      const nonce = blob.slice(nonceStart, nonceEnd);
-      const ciphertext = blob.slice(nonceEnd);
-
-      return {salt, nonce, ciphertext};
+      return {salt, iv, ciphertext};
     }
 
-    function encrypt(password, payloadBytes, paddingBlock) {
-      assertPasswordForEncrypt(password);
-      assertPaddingBlock(paddingBlock);
+    async function encrypt(password, payloadBytes) {
+      assertPassword(password, false);
 
       const bytes = plaintextToBytes(payloadBytes);
-      assertPlaintextBytes(bytes);
+      const message = padPlaintext(bytes);
+      const salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
+      const iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
+      const header = makeHeader(salt, iv);
+      const key = await deriveAesKey(password, salt);
 
-      const message = padPlaintext(bytes, paddingBlock);
-      const salt = sodium.randombytes_buf(argon2id_salt_len);
-      const key = deriveKey(password, salt);
-      const nonce = sodium.randombytes_buf(xchacha20poly1305_nonce_len);
-      const header = makeHeader(salt, nonce);
+      const ciphertext = await crypto.subtle.encrypt(
+        {name: 'AES-GCM', iv, additionalData: header},
+        key,
+        message
+      );
 
-      try {
-        const ciphertext = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(
-          message,
-          header,
-          null,
-          nonce,
-          key
-        );
-
-        return assembleBlob(header, ciphertext);
-      } finally {
-        sodium.memzero(key);
-      }
+      return assembleBlob(header, new Uint8Array(ciphertext));
     }
 
-    function decrypt(password, encryptedPayload) {
-      assertPasswordForDecrypt(password);
+    async function decrypt(password, encryptedPayload) {
+      assertPassword(password, true);
 
       try {
         const blob = encryptedPayloadToBytes(encryptedPayload);
-        const headerLen = 1 + argon2id_salt_len + xchacha20poly1305_nonce_len;
-        const header = blob.slice(0, headerLen);
+        const header = blob.slice(0, HEADER_LEN);
+        const {salt, iv, ciphertext} = parseBlob(blob);
+        const key = await deriveAesKey(password, salt);
 
-        const {salt, nonce, ciphertext} = parseBlob(blob);
-        const key = deriveKey(password, salt);
+        const plaintext = await crypto.subtle.decrypt(
+          {name: 'AES-GCM', iv, additionalData: header},
+          key,
+          ciphertext
+        );
 
-        try {
-          const plaintext = sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(
-            null,
-            ciphertext,
-            header,
-            nonce,
-            key
-          );
-
-          return removePadding(plaintext);
-        } catch {
-          throw new Error(DECRYPT_FAILED);
-        } finally {
-          sodium.memzero(key);
-        }
+        return removePadding(new Uint8Array(plaintext));
       } catch (err) {
         if (err.message === DECRYPT_FAILED) throw err;
         throw new Error(DECRYPT_FAILED);
@@ -841,30 +784,32 @@
     async function decodeQr(file) {
       assertFileForDecode(file);
 
+      if (typeof BarcodeDetector === 'undefined') {
+        throw new Error('QR decode is not supported in this browser.');
+      }
+
+      const detector = new BarcodeDetector({formats: ['qr_code']});
+      const bitmap = await createImageBitmap(file);
+
       try {
-        const result = await QrScanner.scanImage(file, {
-          returnDetailedScanResult: true,
-        });
+        const codes = await detector.detect(bitmap);
 
-        if (typeof result === 'string') {
-          return result;
-        }
-
-        if (!result || typeof result.data !== 'string') {
+        if (!codes.length || typeof codes[0].rawValue !== 'string') {
           throw new Error(DECODE_FAILED);
         }
 
-        return result.data;
+        return codes[0].rawValue;
       } catch (err) {
         if (err.message === DECODE_FAILED) throw err;
         throw new Error(DECODE_FAILED);
+      } finally {
+        bitmap.close();
       }
     }
 
     // ── App ──
 
     const MAX_FILE_SIZE = 16 * 1024 * 1024;
-    const PASSWORD_REGEX = /^[ -~]{12,512}$/;
 
     const plaintext = document.getElementById('plaintext');
     const encPassword = document.getElementById('enc-password');
@@ -884,7 +829,8 @@
     const decryptStatus = document.getElementById('decrypt-status');
     const decodeQrStatus = document.getElementById('decode-qr-status');
 
-    const PASSWORD_LENGTHS = {short: 9, medium: 18, long: 33};
+    const GENERATED_PASSWORD_BYTES = 12;
+    const pwdGenerateBtn = document.getElementById('pwd-generate-btn');
     const pwdOutput = document.getElementById('pwd-output');
     const pwdCopyBtn = document.getElementById('pwd-copy-btn');
     const pwdStatus = document.getElementById('pwd-status');
@@ -914,13 +860,9 @@
       pwdStatus.textContent = '';
     }
 
-    for (const btn of document.querySelectorAll('footer .length-btn')) {
-      btn.addEventListener('click', () => {
-        const byteLength = PASSWORD_LENGTHS[btn.dataset.length];
-        if (!byteLength) return;
-        setGeneratedPassword(generatePassword(byteLength));
-      });
-    }
+    pwdGenerateBtn.addEventListener('click', () => {
+      setGeneratedPassword(generatePassword(GENERATED_PASSWORD_BYTES));
+    });
 
     pwdCopyBtn.addEventListener('click', async () => {
       const value = pwdOutput.value;
@@ -951,14 +893,7 @@
       el.textContent = message || '';
     }
 
-    function getPaddingBlock(byteLength) {
-      if (byteLength <= 410) return 411;
-      if (byteLength <= 660) return 661;
-      if (byteLength <= 896) return 897;
-      throw new Error(`Plaintext is too long: ${byteLength}. Max is 896.`);
-    }
-
-    encryptBtn.addEventListener('click', () => {
+    encryptBtn.addEventListener('click', async () => {
       setStatus(encryptStatus, '');
 
       try {
@@ -966,16 +901,15 @@
           throw new Error('Plaintext cannot be empty.');
         }
         const bytes = new TextEncoder().encode(plaintext.value);
-        const paddingBlock = getPaddingBlock(bytes.length);
         const password = encPassword.value;
         const confirm = encPasswordConfirm.value;
-        if (!PASSWORD_REGEX.test(password)) {
-          throw new Error('Invalid password. Must be 12–512 characters.');
+        if (password.length < PASSWORD_MIN_LEN || password.length > PASSWORD_MAX_LEN) {
+          throw new Error(`Invalid password. Must be ${PASSWORD_MIN_LEN}–${PASSWORD_MAX_LEN} characters.`);
         }
         if (password !== confirm) {
           throw new Error('Passwords do not match.');
         }
-        const encrypted = encrypt(password, bytes, paddingBlock);
+        const encrypted = await encrypt(password, bytes);
         encryptedOutput.value = bytesToBase64Url(encrypted);
         plaintext.value = '';
         encPassword.value = '';
@@ -1033,18 +967,18 @@
       }
     });
 
-    decryptBtn.addEventListener('click', () => {
+    decryptBtn.addEventListener('click', async () => {
       setStatus(decryptStatus, '');
 
       try {
         const password = decPassword.value;
         const payload = base64UrlToBytes(qrOutput.value);
-        const decrypted = decrypt(password, payload);
+        const decrypted = await decrypt(password, payload);
         decryptedOutput.value = new TextDecoder('utf-8', {fatal: true}).decode(decrypted);
         decPassword.value = '';
         fitTextarea(decryptedOutput);
       } catch (err) {
-        setStatus(decryptStatus, "Decryption failed.");
+        setStatus(decryptStatus, DECRYPT_FAILED);
       }
     });
   </script>
