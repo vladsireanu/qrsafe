@@ -419,32 +419,6 @@
       min-height: calc(4 * 1.45em + 1.2rem);
     }
 
-    main input[type="file"] {
-      width: 100%;
-      margin-bottom: var(--space-md);
-      font: inherit;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    main input[type="file"]::file-selector-button {
-      margin-right: var(--space-md);
-      padding: 0.45rem 0.85rem;
-      border: 1px solid var(--btn-secondary-border);
-      border-radius: var(--radius-pill);
-      background: var(--btn-secondary-bg);
-      color: var(--btn-secondary-text);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color var(--transition);
-    }
-
-    main input[type="file"]::file-selector-button:hover {
-      background: var(--btn-secondary-hover);
-    }
-
     main button {
       display: block;
       width: 100%;
@@ -501,13 +475,7 @@
     <div class="panels">
       <section class="panel" id="decrypt-panel">
         <h2>Decrypt</h2>
-        <label for="qr-file">QR image</label>
-        <input type="file" id="qr-file" accept="image/*" autocomplete="off">
-
-        <button type="button" id="decode-qr-btn">Load QR</button>
-        <div class="status" id="decode-qr-status" aria-live="polite"></div>
-
-        <label for="qr-output">QR output</label>
+        <label for="qr-output">Encrypted text</label>
         <textarea id="qr-output" class="textarea-grow" rows="4" autocomplete="off"></textarea>
 
         <label for="dec-password">Password</label>
@@ -534,10 +502,10 @@
         <button type="button" id="encrypt-btn">Encrypt</button>
         <div class="status" id="encrypt-status" aria-live="polite"></div>
 
-        <label for="encrypted-output">Encrypted output</label>
+        <label for="encrypted-output">Encrypted text</label>
         <textarea id="encrypted-output" class="textarea-grow" rows="4" autocomplete="off"></textarea>
 
-        <button type="button" id="create-qr-btn">Create QR</button>
+        <button type="button" id="create-qr-btn">Save as QR</button>
         <div class="status" id="create-qr-status" aria-live="polite"></div>
       </section>
     </div>
@@ -564,7 +532,10 @@
     const SALT_LEN = 16;
     const IV_LEN = 12;
     const GCM_TAG_LEN = 16;
-    const PADDING_BLOCK = 512;
+    // QR v40, ECC H, margin 8: max 1272 base64url chars → 954-byte blob.
+    // Blob = HEADER_LEN + padded plaintext + GCM_TAG_LEN → padded plaintext = 909.
+    const PADDING_BLOCK = 909;
+    const PLAINTEXT_MAX_BYTES = PADDING_BLOCK - 1;
     const PBKDF2_ITERATIONS = 310_000;
     const HEADER_LEN = 1 + SALT_LEN + IV_LEN;
 
@@ -619,9 +590,11 @@
     }
 
     function padPlaintext(bytes) {
-      const paddingLen = (PADDING_BLOCK - (bytes.length + 1) % PADDING_BLOCK) % PADDING_BLOCK;
-      const padded = new Uint8Array(bytes.length + 1 + paddingLen);
+      if (bytes.length >= PADDING_BLOCK) {
+        throw new Error(`Plaintext too long. Max is ${PLAINTEXT_MAX_BYTES} bytes (UTF-8).`);
+      }
 
+      const padded = new Uint8Array(PADDING_BLOCK);
       padded.set(bytes);
       padded[bytes.length] = 0x01;
 
@@ -745,24 +718,11 @@
     const moduleSize = 10;
     const margin = 8;
 
-    const max_file_size = 16 * 1024 * 1024;
-
     const ENCODE_FAILED = 'QR encode failed.';
-    const DECODE_FAILED = 'QR decode failed.';
 
     function assertTextForEncode(text) {
       if (typeof text !== 'string') {
         throw new Error('Text must be a string.');
-      }
-    }
-
-    function assertFileForDecode(file) {
-      if (!(file instanceof Blob)) {
-        throw new Error(DECODE_FAILED);
-      }
-
-      if (file.size > max_file_size) {
-        throw new Error(DECODE_FAILED);
       }
     }
 
@@ -781,35 +741,7 @@
       }
     }
 
-    async function decodeQr(file) {
-      assertFileForDecode(file);
-
-      if (typeof BarcodeDetector === 'undefined') {
-        throw new Error('QR decode is not supported in this browser.');
-      }
-
-      const detector = new BarcodeDetector({formats: ['qr_code']});
-      const bitmap = await createImageBitmap(file);
-
-      try {
-        const codes = await detector.detect(bitmap);
-
-        if (!codes.length || typeof codes[0].rawValue !== 'string') {
-          throw new Error(DECODE_FAILED);
-        }
-
-        return codes[0].rawValue;
-      } catch (err) {
-        if (err.message === DECODE_FAILED) throw err;
-        throw new Error(DECODE_FAILED);
-      } finally {
-        bitmap.close();
-      }
-    }
-
     // ── App ──
-
-    const MAX_FILE_SIZE = 16 * 1024 * 1024;
 
     const plaintext = document.getElementById('plaintext');
     const encPassword = document.getElementById('enc-password');
@@ -820,14 +752,11 @@
     const encryptStatus = document.getElementById('encrypt-status');
     const createQrStatus = document.getElementById('create-qr-status');
 
-    const qrFile = document.getElementById('qr-file');
-    const decodeQrBtn = document.getElementById('decode-qr-btn');
     const qrOutput = document.getElementById('qr-output');
     const decPassword = document.getElementById('dec-password');
     const decryptBtn = document.getElementById('decrypt-btn');
     const decryptedOutput = document.getElementById('decrypted-output');
     const decryptStatus = document.getElementById('decrypt-status');
-    const decodeQrStatus = document.getElementById('decode-qr-status');
 
     const GENERATED_PASSWORD_BYTES = 12;
     const pwdGenerateBtn = document.getElementById('pwd-generate-btn');
@@ -901,6 +830,9 @@
           throw new Error('Plaintext cannot be empty.');
         }
         const bytes = new TextEncoder().encode(plaintext.value);
+        if (bytes.length > PLAINTEXT_MAX_BYTES) {
+          throw new Error(`Plaintext too long. Max is ${PLAINTEXT_MAX_BYTES} bytes (UTF-8).`);
+        }
         const password = encPassword.value;
         const confirm = encPasswordConfirm.value;
         if (password.length < PASSWORD_MIN_LEN || password.length > PASSWORD_MAX_LEN) {
@@ -939,31 +871,6 @@
         link.click();
       } catch (err) {
         setStatus(createQrStatus, err.message);
-      }
-    });
-
-    decodeQrBtn.addEventListener('click', async () => {
-      setStatus(decodeQrStatus, '');
-
-      try {
-        const file = qrFile.files[0];
-        if (!file) {
-          throw new Error('No file selected.');
-        }
-        if (!file.type.startsWith('image/')) {
-          throw new Error('File must be an image.');
-        }
-        if (file.size > MAX_FILE_SIZE) {
-          throw new Error(
-            `File is too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Max is ${(MAX_FILE_SIZE / (1024 * 1024)).toFixed(0)} MB.`
-          );
-        }
-        const text = await decodeQr(file);
-        qrOutput.value = text;
-        qrFile.value = '';
-        fitTextarea(qrOutput);
-      } catch (err) {
-        setStatus(decodeQrStatus, err.message);
       }
     });
 
