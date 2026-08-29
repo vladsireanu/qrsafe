@@ -258,8 +258,8 @@
     }
 
     body>footer .pwd-output {
-      flex: 1 1 44ch;
-      min-width: 44ch;
+      flex: 1 1 220px;
+      min-width: 0;
       max-width: 100%;
       padding: 0.55rem 0.75rem;
       border: 1px solid var(--input-border);
@@ -283,32 +283,16 @@
       box-shadow: 0 0 0 3px var(--input-focus-ring);
     }
 
-    body>footer .copy-btn {
-      display: inline-block;
-      width: auto;
-      margin-bottom: 0;
-      padding: 0.55rem 1rem;
-      border: 1px solid var(--btn-secondary-border);
-      border-radius: var(--radius-md);
-      background: var(--btn-secondary-bg);
-      color: var(--btn-secondary-text);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition:
-        background-color var(--transition),
-        border-color var(--transition);
-    }
+    @media (max-width: 480px) {
+      body>footer .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
 
-    body>footer .copy-btn:hover:not(:disabled) {
-      background: var(--btn-secondary-hover);
-    }
-
-    body>footer .copy-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+      body>footer .length-btn,
+      body>footer .pwd-output {
+        width: 100%;
+      }
     }
 
     body>footer .pwd-status {
@@ -524,7 +508,6 @@
         <button type="button" class="length-btn" id="pwd-generate-btn">Generate Password</button>
         <input type="text" id="pwd-output" class="pwd-output" readonly autocomplete="off" spellcheck="false"
           aria-label="Generated password">
-        <button type="button" id="pwd-copy-btn" class="copy-btn" disabled>Copy</button>
       </div>
       <div id="pwd-status" class="pwd-status" aria-live="polite"></div>
     </div>
@@ -784,7 +767,6 @@
     const GENERATED_PASSWORD_BYTES = 12;
     const pwdGenerateBtn = document.getElementById('pwd-generate-btn');
     const pwdOutput = document.getElementById('pwd-output');
-    const pwdCopyBtn = document.getElementById('pwd-copy-btn');
     const pwdStatus = document.getElementById('pwd-status');
 
     function bytesToBase64Url(bytes) {
@@ -808,27 +790,11 @@
 
     function setGeneratedPassword(value) {
       pwdOutput.value = value;
-      pwdCopyBtn.disabled = !value;
       pwdStatus.textContent = '';
     }
 
     pwdGenerateBtn.addEventListener('click', () => {
       setGeneratedPassword(generatePassword(GENERATED_PASSWORD_BYTES));
-    });
-
-    pwdCopyBtn.addEventListener('click', async () => {
-      const value = pwdOutput.value;
-      if (!value) return;
-
-      try {
-        await navigator.clipboard.writeText(value);
-        pwdStatus.textContent = 'Copied to clipboard.';
-      } catch {
-        pwdStatus.textContent = 'Copy failed.';
-        return;
-      }
-
-      setGeneratedPassword('');
     });
 
     function fitTextarea(ta) {
