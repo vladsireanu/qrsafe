@@ -14,11 +14,6 @@
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
 
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 18px;
-      --radius-pill: 999px;
-
       --space-xs: 0.25rem;
       --space-sm: 0.5rem;
       --space-md: 0.75rem;
@@ -26,121 +21,59 @@
       --space-xl: 1.5rem;
       --space-2xl: 2rem;
 
-      --content-max: 1100px;
-      --transition: 160ms ease;
+      --content-max: 36rem;
+      --transition: 120ms ease;
     }
 
-    /* Solarized Light — VS Code palette */
+    /* Light: blue-tinted paper, deep blue ink and controls */
     @media (prefers-color-scheme: light) {
       :root {
-        --bg-gradient:
-          radial-gradient(ellipse 110% 90% at -5% -15%, rgba(42, 161, 152, 0.55) 0%, transparent 55%),
-          radial-gradient(ellipse 95% 80% at 105% 5%, rgba(38, 139, 210, 0.5) 0%, transparent 50%),
-          radial-gradient(ellipse 85% 75% at 55% 115%, rgba(181, 137, 0, 0.35) 0%, transparent 55%),
-          radial-gradient(ellipse 70% 60% at 20% 80%, rgba(133, 153, 0, 0.2) 0%, transparent 50%),
-          linear-gradient(150deg, #fdf6e3 0%, #eee8d5 30%, #e8f4f0 55%, #fdf6e3 80%, #f5edd6 100%);
+        --bg: #eaf0fb;
+        --rule: #b9c7e6;
+        --text: #0f1f47;
+        --text-muted: #47588a;
 
-        --text: #586e75;
-        --text-muted: #657b83;
-        --text-subtle: #839496;
+        --input-bg: #f8faff;
+        --input-border: #6f83b5;
+        --focus: #173a94;
 
-        --surface: rgba(253, 246, 227, 0.82);
-        --surface-solid: #fdf6e3;
-        --surface-border: rgba(101, 123, 131, 0.22);
-        --surface-shadow: 0 1px 2px rgba(0, 43, 54, 0.06), 0 10px 36px rgba(38, 139, 210, 0.12);
+        --accent: #173a94;
+        --accent-border: #173a94;
+        --accent-text: #f3f6fe;
+        --accent-hover: #1f48ad;
+        --accent-active: #122f7a;
 
-        --header-bg: rgba(238, 232, 213, 0.78);
-        --header-border: rgba(101, 123, 131, 0.18);
-        --header-text: #073642;
-        --header-link: #586e75;
-        --header-link-hover-bg: rgba(38, 139, 210, 0.14);
-        --header-link-active-bg: #268bd2;
-        --header-link-active-text: #fdf6e3;
+        --disabled-bg: #a9b7d8;
+        --disabled-text: #f3f6fe;
 
-        --footer-bg: rgba(238, 232, 213, 0.78);
-        --footer-border: rgba(101, 123, 131, 0.18);
-
-        --input-bg: rgba(253, 246, 227, 0.95);
-        --input-border: rgba(101, 123, 131, 0.28);
-        --input-border-focus: #268bd2;
-        --input-focus-ring: rgba(38, 139, 210, 0.28);
-
-        --btn-primary-bg: #268bd2;
-        --btn-primary-border: #2075b2;
-        --btn-primary-text: #fdf6e3;
-        --btn-primary-hover: #2aa198;
-        --btn-primary-active: #2075b2;
-        --btn-primary-disabled-bg: #93a2a1;
-        --btn-primary-disabled-border: #839496;
-
-        --btn-secondary-bg: rgba(253, 246, 227, 0.95);
-        --btn-secondary-border: rgba(101, 123, 131, 0.3);
-        --btn-secondary-text: #586e75;
-        --btn-secondary-hover: rgba(42, 161, 152, 0.12);
-
-        --status-error: #dc322f;
-        --status-ok: #859900;
-
-        --panel-accent: linear-gradient(90deg, #2aa198, #268bd2, #6c71c4);
-        --card-hover-border: rgba(38, 139, 210, 0.35);
-        --selection-bg: rgba(42, 161, 152, 0.35);
+        --status-error: #a12f2f;
+        --selection-bg: rgba(23, 58, 148, 0.2);
       }
     }
 
-    /* Solarized Dark — VS Code palette */
+    /* Dark: one deep blue surface */
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg-gradient:
-          radial-gradient(ellipse 115% 95% at -5% -10%, rgba(38, 139, 210, 0.55) 0%, transparent 52%),
-          radial-gradient(ellipse 100% 85% at 108% 0%, rgba(108, 113, 196, 0.5) 0%, transparent 48%),
-          radial-gradient(ellipse 90% 75% at 50% 115%, rgba(42, 161, 152, 0.4) 0%, transparent 55%),
-          radial-gradient(ellipse 75% 65% at 85% 75%, rgba(211, 54, 130, 0.15) 0%, transparent 50%),
-          linear-gradient(155deg, #002b36 0%, #073642 28%, #053440 52%, #002b36 78%, #001f27 100%);
+        --bg: #0c1c40;
+        --rule: #1f3566;
+        --text: #dfe6f5;
+        --text-muted: #9fb0d0;
 
-        --text: #93a2a1;
-        --text-muted: #839496;
-        --text-subtle: #657b83;
+        --input-bg: #081430;
+        --input-border: #5270ad;
+        --focus: #8fb2f5;
 
-        --surface: rgba(7, 54, 66, 0.82);
-        --surface-solid: #073642;
-        --surface-border: rgba(131, 148, 150, 0.2);
-        --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 40px rgba(0, 0, 0, 0.4);
+        --accent: #2149a8;
+        --accent-border: #3561c4;
+        --accent-text: #f1f5fd;
+        --accent-hover: #2854bd;
+        --accent-active: #1b3d8e;
 
-        --header-bg: rgba(0, 43, 54, 0.88);
-        --header-border: rgba(131, 148, 150, 0.14);
-        --header-text: #fdf6e3;
-        --header-link: #93a2a1;
-        --header-link-hover-bg: rgba(38, 139, 210, 0.2);
-        --header-link-active-bg: #2aa198;
-        --header-link-active-text: #002b36;
+        --disabled-bg: #1a2c57;
+        --disabled-text: #7f90b5;
 
-        --footer-bg: rgba(0, 43, 54, 0.88);
-        --footer-border: rgba(131, 148, 150, 0.14);
-
-        --input-bg: rgba(0, 43, 54, 0.65);
-        --input-border: rgba(131, 148, 150, 0.25);
-        --input-border-focus: #2aa198;
-        --input-focus-ring: rgba(42, 161, 152, 0.3);
-
-        --btn-primary-bg: #268bd2;
-        --btn-primary-border: #2aa198;
-        --btn-primary-text: #fdf6e3;
-        --btn-primary-hover: #2aa198;
-        --btn-primary-active: #2075b2;
-        --btn-primary-disabled-bg: #586e75;
-        --btn-primary-disabled-border: #657b83;
-
-        --btn-secondary-bg: rgba(7, 54, 66, 0.9);
-        --btn-secondary-border: rgba(131, 148, 150, 0.28);
-        --btn-secondary-text: #93a2a1;
-        --btn-secondary-hover: rgba(38, 139, 210, 0.18);
-
-        --status-error: #dc322f;
-        --status-ok: #859900;
-
-        --panel-accent: linear-gradient(90deg, #268bd2, #6c71c4, #2aa198);
-        --card-hover-border: rgba(42, 161, 152, 0.35);
-        --selection-bg: rgba(38, 139, 210, 0.35);
+        --status-error: #f0a0a0;
+        --selection-bg: rgba(84, 130, 230, 0.4);
       }
     }
 
@@ -150,6 +83,8 @@
     *::before,
     *::after {
       box-sizing: border-box;
+      /* Sharp corners everywhere, including native controls (iOS rounds them by default). */
+      border-radius: 0;
     }
 
     html {
@@ -165,21 +100,24 @@
       font-size: 14px;
       line-height: 1.5;
       color: var(--text);
-      background: var(--bg-gradient);
-      background-attachment: fixed;
+      background: var(--bg);
     }
 
     ::selection {
       background: var(--selection-bg);
     }
 
+    button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header, main and footer are three flat sections on one surface, sharing one content column. */
+
     /* ── Site header ── */
 
     body>header {
-      background: var(--header-bg);
-      border-bottom: 1px solid var(--header-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rule);
     }
 
     body>header .bar {
@@ -194,20 +132,18 @@
     }
 
     body>header .brand {
-      font-weight: 650;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-      color: var(--header-text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text);
     }
 
-    /* ── Site footer ── */
+    /* ── Site footer (password generator) ── */
 
     body>footer {
       margin-top: auto;
-      background: var(--footer-bg);
-      border-top: 1px solid var(--footer-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--rule);
     }
 
     body>footer .bar {
@@ -216,83 +152,110 @@
       padding: var(--space-lg);
     }
 
-    body>footer .label {
-      margin: 0 0 var(--space-sm);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
     body>footer .toolbar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: stretch;
       gap: var(--space-sm);
     }
 
-    body>footer .length-btn {
-      display: inline-block;
-      width: auto;
-      margin-bottom: 0;
-      padding: 0.42rem 0.9rem;
-      border: 1px solid var(--btn-primary-border);
-      border-radius: var(--radius-pill);
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
+    body>footer button,
+    body>footer input {
+      margin: 0;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--input-border);
       font: inherit;
       font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
       transition:
         background-color var(--transition),
         border-color var(--transition),
-        transform var(--transition);
+        color var(--transition);
     }
 
-    body>footer .length-btn:hover {
-      background: var(--btn-primary-hover);
+    body>footer button {
+      cursor: pointer;
     }
 
-    body>footer .length-btn:active {
-      transform: scale(0.98);
+    body>footer input {
+      font-family: var(--font-mono);
+      color: var(--text);
+      background: var(--input-bg);
+    }
+
+    body>footer input:focus {
+      outline: none;
+      border-color: var(--focus);
+      box-shadow: inset 0 0 0 1px var(--focus);
+    }
+
+    body>footer .charsets {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    body>footer .charset-btn {
+      min-width: 3.25rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: transparent;
+    }
+
+    body>footer .charset-btn:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    body>footer .charset-btn[aria-pressed="true"] {
+      border-color: var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    body>footer .pwd-length-field {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    body>footer .pwd-length {
+      align-self: stretch;
+      width: 4.75rem;
+    }
+
+    body>footer .generate-btn {
+      flex: 1;
+      border-color: var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 500;
+    }
+
+    body>footer .generate-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    body>footer .generate-btn:active {
+      background: var(--accent-active);
     }
 
     body>footer .pwd-output {
-      flex: 1 1 220px;
+      flex: 1 1 100%;
       min-width: 0;
-      max-width: 100%;
-      padding: 0.55rem 0.75rem;
-      border: 1px solid var(--input-border);
-      border-radius: var(--radius-md);
-      font: inherit;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--text);
-      background: var(--input-bg);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition:
-        border-color var(--transition),
-        box-shadow var(--transition);
-    }
-
-    body>footer .pwd-output:focus {
-      outline: none;
-      border-color: var(--input-border-focus);
-      box-shadow: 0 0 0 3px var(--input-focus-ring);
     }
 
     @media (max-width: 480px) {
-      body>footer .toolbar {
-        flex-direction: column;
-        align-items: stretch;
+      body>footer .charsets {
+        flex: 1 1 100%;
       }
 
-      body>footer .length-btn,
-      body>footer .pwd-output {
-        width: 100%;
-        flex: none;
+      body>footer .charset-btn {
+        flex: 1;
       }
     }
 
@@ -300,7 +263,7 @@
       min-height: 1.1rem;
       margin-top: var(--space-sm);
       font-size: 12px;
-      color: var(--status-ok);
+      color: var(--status-error);
     }
 
     /* ── Main layout ── */
@@ -315,43 +278,15 @@
 
     /* ── Wizard ── */
 
-    .wizard {
-      max-width: 32rem;
-      margin: 0 auto;
-    }
-
     .screen[hidden] {
       display: none !important;
-    }
-
-    .panel {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius-lg);
-      padding: var(--space-xl);
-      box-shadow: var(--surface-shadow);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      overflow: hidden;
-    }
-
-    .panel::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--panel-accent);
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
 
     .panel h2 {
       margin: 0 0 var(--space-lg);
       font-size: 1.05rem;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
       color: var(--text);
     }
 
@@ -372,7 +307,6 @@
       margin-bottom: var(--space-md);
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--input-border);
-      border-radius: var(--radius-md);
       font: inherit;
       color: var(--text);
       background: var(--input-bg);
@@ -385,8 +319,8 @@
     main input[type="password"]:focus,
     main textarea:focus {
       outline: none;
-      border-color: var(--input-border-focus);
-      box-shadow: 0 0 0 3px var(--input-focus-ring);
+      border-color: var(--focus);
+      box-shadow: inset 0 0 0 1px var(--focus);
     }
 
     main textarea {
@@ -406,33 +340,30 @@
       width: 100%;
       margin-bottom: var(--space-md);
       padding: 0.62rem 1rem;
-      border: 1px solid var(--btn-primary-border);
-      border-radius: var(--radius-md);
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
+      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-text);
       font: inherit;
       font-weight: 500;
       cursor: pointer;
       transition:
         background-color var(--transition),
-        border-color var(--transition),
-        transform var(--transition);
+        border-color var(--transition);
     }
 
     main button:hover:not(:disabled) {
-      background: var(--btn-primary-hover);
+      background: var(--accent-hover);
     }
 
     main button:active:not(:disabled) {
-      background: var(--btn-primary-active);
-      transform: scale(0.99);
+      background: var(--accent-active);
     }
 
     main button:disabled {
-      border-color: var(--btn-primary-disabled-border);
-      background: var(--btn-primary-disabled-bg);
+      border-color: var(--disabled-bg);
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
       cursor: not-allowed;
-      opacity: 0.85;
     }
 
     main .status {
@@ -506,7 +437,17 @@
   <footer>
     <div class="bar">
       <div class="toolbar">
-        <button type="button" class="length-btn" id="pwd-generate-btn">Generate Password</button>
+        <div class="charsets" role="group" aria-label="Character sets">
+          <button type="button" class="charset-btn" data-charset="lower" aria-pressed="true">a-z</button>
+          <button type="button" class="charset-btn" data-charset="upper" aria-pressed="true">A-Z</button>
+          <button type="button" class="charset-btn" data-charset="digits" aria-pressed="true">0-9</button>
+        </div>
+        <label class="pwd-length-field">
+          Length
+          <input type="number" id="pwd-length" class="pwd-length" min="1" max="128" step="1" value="16"
+            inputmode="numeric" autocomplete="off">
+        </label>
+        <button type="button" class="generate-btn" id="pwd-generate-btn">Generate Password</button>
         <input type="text" id="pwd-output" class="pwd-output" readonly autocomplete="off" spellcheck="false"
           aria-label="Generated password">
       </div>
@@ -515,8 +456,6 @@
   </footer>
 
   <script type="module">
-    import QRCode from 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm';
-
     // ── Crypto ──
 
     const VERSION = 198;
@@ -709,6 +648,8 @@
     const moduleSize = 10;
     const margin = 8;
 
+    const QR_LIB_URL = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm';
+    const QR_LIB_FAILED = 'Could not load the QR library. Check your connection and try again.';
     const ENCODE_FAILED = 'QR encode failed.';
 
     function assertTextForEncode(text) {
@@ -719,6 +660,14 @@
 
     async function encodeQr(text) {
       assertTextForEncode(text);
+
+      // The only external dependency. Loaded on first use so the rest of the app works without the network.
+      let QRCode;
+      try {
+        ({default: QRCode} = await import(QR_LIB_URL));
+      } catch {
+        throw new Error(QR_LIB_FAILED);
+      }
 
       try {
         return await QRCode.toDataURL(text, {
@@ -765,7 +714,13 @@
     const saveQrBtn = document.getElementById('save-qr-btn');
     const saveQrStatus = document.getElementById('save-qr-status');
 
-    const GENERATED_PASSWORD_BYTES = 12;
+    const PWD_CHARSETS = {
+      lower: 'abcdefghijklmnopqrstuvwxyz',
+      upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      digits: '0123456789',
+    };
+    const pwdCharsetBtns = document.querySelectorAll('.charset-btn');
+    const pwdLength = document.getElementById('pwd-length');
     const pwdGenerateBtn = document.getElementById('pwd-generate-btn');
     const pwdOutput = document.getElementById('pwd-output');
     const pwdStatus = document.getElementById('pwd-status');
@@ -784,18 +739,74 @@
       return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
     };
 
-    function generatePassword(byteLength) {
-      const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
-      return bytesToBase64Url(bytes);
+    function generatePassword(charset, length) {
+      const n = charset.length;
+      if (n < 1 || n > 256) {
+        throw new Error('Charset must have 1 to 256 characters.');
+      }
+
+      // Rejection sampling: a byte only counts if it is below the largest multiple of n.
+      // Reducing the leftover bytes mod n would make the first (256 % n) characters more likely.
+      const limit = 256 - (256 % n);
+      const bytes = new Uint8Array(length * 2);
+      let password = '';
+
+      while (password.length < length) {
+        crypto.getRandomValues(bytes);
+
+        for (const byte of bytes) {
+          if (byte < limit && password.length < length) {
+            password += charset[byte % n];
+          }
+        }
+      }
+
+      return password;
     }
 
-    function setGeneratedPassword(value) {
-      pwdOutput.value = value;
-      pwdStatus.textContent = '';
+    function selectedCharset() {
+      let charset = '';
+
+      for (const btn of pwdCharsetBtns) {
+        if (btn.getAttribute('aria-pressed') === 'true') {
+          charset += PWD_CHARSETS[btn.dataset.charset];
+        }
+      }
+
+      return charset;
     }
+
+    // Clamps the length field to its min/max (1–128) and returns the value.
+    function readPwdLength() {
+      const parsed = Math.trunc(pwdLength.valueAsNumber);
+      const length = Number.isNaN(parsed)
+        ? Number(pwdLength.defaultValue)
+        : Math.min(Number(pwdLength.max), Math.max(Number(pwdLength.min), parsed));
+
+      pwdLength.value = String(length);
+      return length;
+    }
+
+    for (const btn of pwdCharsetBtns) {
+      btn.addEventListener('click', () => {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+      });
+    }
+
+    pwdLength.addEventListener('change', readPwdLength);
 
     pwdGenerateBtn.addEventListener('click', () => {
-      setGeneratedPassword(generatePassword(GENERATED_PASSWORD_BYTES));
+      const charset = selectedCharset();
+      const length = readPwdLength();
+
+      if (!charset) {
+        pwdOutput.value = '';
+        pwdStatus.textContent = 'Select at least one character set.';
+        return;
+      }
+
+      pwdOutput.value = generatePassword(charset, length);
+      pwdStatus.textContent = '';
     });
 
     function fitTextarea(ta) {
