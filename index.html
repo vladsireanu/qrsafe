@@ -112,163 +112,11 @@
       outline-offset: 2px;
     }
 
-    /* Header, main and footer are three flat sections on one surface, sharing one content column. */
+    /* Two flat sections on one surface, sharing one content column: the app, then the password generator. */
 
-    /* ── Site header ── */
+    /* ── Main section ── */
 
-    body>header {
-      border-bottom: 1px solid var(--rule);
-    }
-
-    body>header .bar {
-      max-width: var(--content-max);
-      margin: 0 auto;
-      padding: var(--space-md) var(--space-lg);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-lg);
-      flex-wrap: wrap;
-    }
-
-    body>header .brand {
-      font-weight: 600;
-      font-size: 0.85rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-
-    /* ── Site footer (password generator) ── */
-
-    body>footer {
-      margin-top: auto;
-      border-top: 1px solid var(--rule);
-    }
-
-    body>footer .bar {
-      max-width: var(--content-max);
-      margin: 0 auto;
-      padding: var(--space-lg);
-    }
-
-    body>footer .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      gap: var(--space-sm);
-    }
-
-    body>footer button,
-    body>footer input {
-      margin: 0;
-      padding: 0.5rem 0.75rem;
-      border: 1px solid var(--input-border);
-      font: inherit;
-      font-size: 13px;
-      transition:
-        background-color var(--transition),
-        border-color var(--transition),
-        color var(--transition);
-    }
-
-    body>footer button {
-      cursor: pointer;
-    }
-
-    body>footer input {
-      font-family: var(--font-mono);
-      color: var(--text);
-      background: var(--input-bg);
-    }
-
-    body>footer input:focus {
-      outline: none;
-      border-color: var(--focus);
-      box-shadow: inset 0 0 0 1px var(--focus);
-    }
-
-    body>footer .charsets {
-      display: flex;
-      gap: var(--space-xs);
-    }
-
-    body>footer .charset-btn {
-      min-width: 3.25rem;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      background: transparent;
-    }
-
-    body>footer .charset-btn:hover {
-      color: var(--text);
-      border-color: var(--text-muted);
-    }
-
-    body>footer .charset-btn[aria-pressed="true"] {
-      border-color: var(--accent-border);
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    body>footer .pwd-length-field {
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    body>footer .pwd-length {
-      align-self: stretch;
-      width: 4.75rem;
-    }
-
-    body>footer .generate-btn {
-      flex: 1;
-      border-color: var(--accent-border);
-      background: var(--accent);
-      color: var(--accent-text);
-      font-weight: 500;
-    }
-
-    body>footer .generate-btn:hover {
-      background: var(--accent-hover);
-    }
-
-    body>footer .generate-btn:active {
-      background: var(--accent-active);
-    }
-
-    body>footer .pwd-output {
-      flex: 1 1 100%;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    @media (max-width: 480px) {
-      body>footer .charsets {
-        flex: 1 1 100%;
-      }
-
-      body>footer .charset-btn {
-        flex: 1;
-      }
-    }
-
-    body>footer .pwd-status {
-      min-height: 1.1rem;
-      margin-top: var(--space-sm);
-      font-size: 12px;
-      color: var(--status-error);
-    }
-
-    /* ── Main layout ── */
-
-    main {
+    .main {
       flex: 1;
       max-width: var(--content-max);
       width: 100%;
@@ -276,33 +124,13 @@
       padding: var(--space-xl) var(--space-lg) var(--space-2xl);
     }
 
-    /* ── Wizard ── */
-
     .screen[hidden] {
       display: none !important;
     }
 
-    .panel h2 {
-      margin: 0 0 var(--space-lg);
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-
-    /* ── Form controls ── */
-
-    main label {
+    .main input,
+    .main textarea {
       display: block;
-      margin-bottom: var(--space-xs);
-      font-weight: 500;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    main input[type="text"],
-    main input[type="password"],
-    main textarea {
       width: 100%;
       margin-bottom: var(--space-md);
       padding: 0.6rem 0.75rem;
@@ -315,27 +143,31 @@
         box-shadow var(--transition);
     }
 
-    main input[type="text"]:focus,
-    main input[type="password"]:focus,
-    main textarea:focus {
+    .main input:focus,
+    .main textarea:focus {
       outline: none;
       border-color: var(--focus);
       box-shadow: inset 0 0 0 1px var(--focus);
     }
 
-    main textarea {
+    .main input::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+
+    .main textarea {
       font-family: var(--font-mono);
       font-size: 13px;
       line-height: 1.45;
     }
 
-    main textarea.textarea-grow {
+    .main textarea.textarea-grow {
       resize: none;
       overflow: hidden;
       min-height: calc(4 * 1.45em + 1.2rem);
     }
 
-    main button {
+    .main button {
       display: block;
       width: 100%;
       margin-bottom: var(--space-md);
@@ -351,22 +183,22 @@
         border-color var(--transition);
     }
 
-    main button:hover:not(:disabled) {
+    .main button:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
-    main button:active:not(:disabled) {
+    .main button:active:not(:disabled) {
       background: var(--accent-active);
     }
 
-    main button:disabled {
+    .main button:disabled {
       border-color: var(--disabled-bg);
       background: var(--disabled-bg);
       color: var(--disabled-text);
       cursor: not-allowed;
     }
 
-    main .status {
+    .main .status {
       min-height: 1.25rem;
       margin-top: var(--space-xs);
       margin-bottom: var(--space-md);
@@ -375,66 +207,178 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+
+    /* ── Password generator section ── */
+
+    .generator {
+      border-top: 1px solid var(--rule);
+    }
+
+    .generator .bar {
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+
+    /* Sized in equal units: each charset 1, length 1, generate 2, output a full narrow row (3). */
+    .toolbar,
+    .charsets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .charsets,
+    .pwd-output {
+      grid-column: span 3;
+    }
+
+    .generate-btn {
+      grid-column: span 2;
+    }
+
+    /* From the full column width (--content-max) up, one row of 12 units with the output taking 6. */
+    @media (min-width: 36rem) {
+      .toolbar {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .pwd-output {
+        grid-column: span 6;
+      }
+    }
+
+    .toolbar button,
+    .toolbar input {
+      width: 100%;
+      margin: 0;
+      padding: 0.5rem 0.25rem;
+      border: 1px solid var(--input-border);
+      font: inherit;
+      font-size: 13px;
+      transition:
+        background-color var(--transition),
+        border-color var(--transition),
+        color var(--transition);
+    }
+
+    .toolbar button {
+      cursor: pointer;
+    }
+
+    .toolbar input {
+      font-family: var(--font-mono);
+      color: var(--text);
+      background: var(--input-bg);
+    }
+
+    .toolbar input:focus {
+      outline: none;
+      border-color: var(--focus);
+      box-shadow: inset 0 0 0 1px var(--focus);
+    }
+
+    .toolbar .charset-btn {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: transparent;
+    }
+
+    .charset-btn:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .charset-btn[aria-pressed="true"] {
+      border-color: var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* No spinner arrows: they would not fit a one-unit box. Arrow keys still step the value. */
+    .pwd-length {
+      appearance: textfield;
+      text-align: center;
+    }
+
+    .pwd-length::-webkit-inner-spin-button,
+    .pwd-length::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .toolbar .generate-btn {
+      border-color: var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 500;
+    }
+
+    .generate-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .generate-btn:active {
+      background: var(--accent-active);
+    }
+
+    .toolbar .pwd-output {
+      padding-inline: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pwd-status {
+      min-height: 1.1rem;
+      margin-top: var(--space-sm);
+      font-size: 12px;
+      color: var(--status-error);
+    }
   </style>
 </head>
 
 <body>
-  <header>
-    <div class="bar">
-      <span class="brand">QR Safe</span>
+  <div class="main">
+    <div class="screen" id="screen-1" data-screen="1">
+      <button type="button" id="btn-open">Decrypt</button>
+      <button type="button" id="btn-new">New QR Safe</button>
+      <button type="button" id="btn-create-qr">Create QR</button>
     </div>
-  </header>
-  <main>
-    <div class="wizard">
-      <section class="panel screen" id="screen-1" data-screen="1">
-        <h2>QR Safe</h2>
-        <button type="button" id="btn-open">Decrypt</button>
-        <button type="button" id="btn-new">New QR Safe</button>
-        <button type="button" id="btn-create-qr">Create QR</button>
-      </section>
 
-      <section class="panel screen" id="screen-2" data-screen="2" hidden>
-        <h2>Decrypt</h2>
-        <label for="open-ciphertext">Encrypted text</label>
-        <textarea id="open-ciphertext" class="textarea-grow" rows="4" autocomplete="off"></textarea>
+    <div class="screen" id="screen-2" data-screen="2" hidden>
+      <textarea id="open-ciphertext" class="textarea-grow" rows="4" autocomplete="off"
+        aria-label="Encrypted text"></textarea>
+      <input type="password" id="open-password" autocomplete="off" aria-label="Password" placeholder="Password">
 
-        <label for="open-password">Password</label>
-        <input type="password" id="open-password" autocomplete="off">
-
-        <button type="button" id="open-decrypt-btn">Decrypt</button>
-        <div class="status" id="open-status" aria-live="polite"></div>
-      </section>
-
-      <section class="panel screen" id="screen-3" data-screen="3" hidden>
-        <h2>Edit</h2>
-        <textarea id="edit-plaintext" class="textarea-grow" rows="4" autocomplete="off"></textarea>
-
-        <button type="button" id="edit-save-btn">Encrypt</button>
-        <div class="status" id="edit-status" aria-live="polite"></div>
-      </section>
-
-      <section class="panel screen" id="screen-4" data-screen="4" hidden>
-        <h2>Set password</h2>
-        <label for="set-password">Password</label>
-        <input type="password" id="set-password" autocomplete="off">
-
-        <label for="set-password-confirm">Confirm password</label>
-        <input type="password" id="set-password-confirm" autocomplete="off">
-
-        <button type="button" id="set-encrypt-btn">Encrypt</button>
-        <div class="status" id="set-status" aria-live="polite"></div>
-      </section>
-
-      <section class="panel screen" id="screen-5" data-screen="5" hidden>
-        <h2>Create QR</h2>
-        <textarea id="output-ciphertext" class="textarea-grow" rows="4" autocomplete="off"></textarea>
-
-        <button type="button" id="save-qr-btn">Save QR</button>
-        <div class="status" id="save-qr-status" aria-live="polite"></div>
-      </section>
+      <button type="button" id="open-decrypt-btn">Decrypt</button>
+      <div class="status" id="open-status" aria-live="polite"></div>
     </div>
-  </main>
-  <footer>
+
+    <div class="screen" id="screen-3" data-screen="3" hidden>
+      <textarea id="edit-plaintext" class="textarea-grow" rows="4" autocomplete="off"></textarea>
+
+      <button type="button" id="edit-save-btn">Encrypt</button>
+      <div class="status" id="edit-status" aria-live="polite"></div>
+    </div>
+
+    <div class="screen" id="screen-4" data-screen="4" hidden>
+      <input type="password" id="set-password" autocomplete="off" aria-label="Password" placeholder="Password">
+      <input type="password" id="set-password-confirm" autocomplete="off" aria-label="Confirm password"
+        placeholder="Confirm password">
+
+      <button type="button" id="set-encrypt-btn">Encrypt</button>
+      <div class="status" id="set-status" aria-live="polite"></div>
+    </div>
+
+    <div class="screen" id="screen-5" data-screen="5" hidden>
+      <textarea id="output-ciphertext" class="textarea-grow" rows="4" autocomplete="off"></textarea>
+
+      <button type="button" id="save-qr-btn">Save QR</button>
+      <div class="status" id="save-qr-status" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="generator">
     <div class="bar">
       <div class="toolbar">
         <div class="charsets" role="group" aria-label="Character sets">
@@ -442,18 +386,15 @@
           <button type="button" class="charset-btn" data-charset="upper" aria-pressed="true">A-Z</button>
           <button type="button" class="charset-btn" data-charset="digits" aria-pressed="true">0-9</button>
         </div>
-        <label class="pwd-length-field">
-          Length
-          <input type="number" id="pwd-length" class="pwd-length" min="1" max="128" step="1" value="16"
-            inputmode="numeric" autocomplete="off">
-        </label>
-        <button type="button" class="generate-btn" id="pwd-generate-btn">Generate Password</button>
+        <input type="number" id="pwd-length" class="pwd-length" min="1" max="128" step="1" value="16"
+          inputmode="numeric" autocomplete="off" aria-label="Password length">
+        <button type="button" class="generate-btn" id="pwd-generate-btn">Generate</button>
         <input type="text" id="pwd-output" class="pwd-output" readonly autocomplete="off" spellcheck="false"
           aria-label="Generated password">
       </div>
       <div id="pwd-status" class="pwd-status" aria-live="polite"></div>
     </div>
-  </footer>
+  </div>
 
   <script type="module">
     // ── Crypto ──
