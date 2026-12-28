@@ -920,10 +920,8 @@
             throw new Error('Input is empty.');
           }
 
-          const filename =
-            Array.from(crypto.getRandomValues(new Uint8Array(8)), b =>
-              b.toString(16).padStart(2, '0')
-            ).join('') + '.png';
+          // Lowercase only: Windows filenames are case-insensitive.
+          const filename = generatePassword(PWD_CHARSETS.lower + PWD_CHARSETS.digits, 8) + '.png';
           const dataUrl = await encodeQr(text);
 
           const link = document.createElement('a');
