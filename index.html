@@ -332,6 +332,8 @@
       padding-block: var(--control-padding-block);
       border: 1px solid transparent;
       overflow-wrap: anywhere;
+      /* Three empty lines, so the search banner phones show for selected text does not cover the password. */
+      margin-bottom: calc(3 * 1.5em);
     }
 
     /* From the full column width (--content-max) up, one row of 10 units with the output taking 4. */
@@ -342,6 +344,7 @@
 
       .pwd-output {
         grid-column: span 4;
+        margin-bottom: 0;
       }
     }
   </style>
@@ -355,8 +358,7 @@
     </fieldset>
 
     <fieldset class="screen" data-screen="2" hidden>
-      <input type="file" id="open-file" accept=".bin,application/octet-stream" autocomplete="off"
-        aria-label="Encrypted file">
+      <input type="file" id="open-file" autocomplete="off" aria-label="Encrypted file">
       <input type="password" id="open-password" autocomplete="off" aria-label="Password" placeholder="Password">
 
       <button type="button" id="open-decrypt-btn">Decrypt</button>
