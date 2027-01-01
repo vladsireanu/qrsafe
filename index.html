@@ -21,7 +21,10 @@
       --space-xl: 1.5rem;
       --space-2xl: 2rem;
 
-      --content-max: 36rem;
+      --control-padding-block: 0.6rem;
+      --control-padding: var(--control-padding-block) 0.75rem;
+
+      --content-max: 48rem;
       --transition: 120ms ease;
     }
 
@@ -43,8 +46,13 @@
         --accent-hover: #1f48ad;
         --accent-active: #122f7a;
 
+        --secondary: #d0dcf4;
+        --secondary-hover: #c1d0ef;
+        --secondary-active: #b1c3e9;
+        --secondary-disabled-border: #b9c7e6;
+
         --disabled-bg: #a9b7d8;
-        --disabled-text: #f3f6fe;
+        --disabled-text: #33457a;
 
         --status-error: #a12f2f;
         --selection-bg: rgba(23, 58, 148, 0.2);
@@ -69,8 +77,13 @@
         --accent-hover: #2854bd;
         --accent-active: #1b3d8e;
 
+        --secondary: #1f3a78;
+        --secondary-hover: #274690;
+        --secondary-active: #1a3168;
+        --secondary-disabled-border: #2b4580;
+
         --disabled-bg: #1a2c57;
-        --disabled-text: #7f90b5;
+        --disabled-text: #9fb0d0;
 
         --status-error: #f0a0a0;
         --selection-bg: rgba(84, 130, 230, 0.4);
@@ -91,13 +104,14 @@
       height: 100%;
     }
 
+    /* One text size everywhere. Below 16px, iOS zooms in when a field is focused. */
     body {
       margin: 0;
       min-height: 100%;
       display: flex;
       flex-direction: column;
       font-family: var(--font-sans);
-      font-size: 14px;
+      font-size: 16px;
       line-height: 1.5;
       color: var(--text);
       background: var(--bg);
@@ -107,9 +121,128 @@
       background: var(--selection-bg);
     }
 
+    /* ── Buttons: primary by default, or .secondary. The file picker's button is a secondary one. ── */
+
+    button,
+    ::file-selector-button {
+      padding: var(--control-padding);
+      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: var(--accent-text);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        background-color var(--transition),
+        border-color var(--transition),
+        color var(--transition);
+    }
+
+    /* Only with a real pointer: on touch screens, hover sticks after a tap. */
+    @media (hover: hover) {
+      button:hover {
+        background: var(--accent-hover);
+      }
+    }
+
+    button:active {
+      background: var(--accent-active);
+    }
+
+    button:disabled {
+      border-color: var(--disabled-bg);
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
+    }
+
+    button.secondary,
+    ::file-selector-button {
+      border-color: var(--input-border);
+      background: var(--secondary);
+      color: var(--focus);
+    }
+
+    @media (hover: hover) {
+      button.secondary:hover,
+      input:hover::file-selector-button {
+        background: var(--secondary-hover);
+      }
+    }
+
+    button.secondary:active,
+    input:active::file-selector-button {
+      background: var(--secondary-active);
+    }
+
+    /* A toggle that is off looks disabled, but can still be clicked. */
+    button.secondary:disabled,
+    button.secondary[aria-pressed="false"],
+    input:disabled::file-selector-button {
+      border-color: var(--secondary-disabled-border);
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    button:disabled,
+    input:disabled::file-selector-button {
+      cursor: not-allowed;
+    }
+
     button:focus-visible {
       outline: 2px solid var(--focus);
       outline-offset: 2px;
+    }
+
+    /* ── Fields ── */
+
+    input,
+    textarea {
+      width: 100%;
+      margin: 0;
+      padding: var(--control-padding);
+      border: 1px solid var(--input-border);
+      font: inherit;
+      color: var(--text);
+      background: var(--input-bg);
+      transition:
+        border-color var(--transition),
+        box-shadow var(--transition);
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--focus);
+      box-shadow: inset 0 0 0 1px var(--focus);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+
+    /* Grows with its content, see fitTextarea(). */
+    textarea {
+      font-family: var(--font-mono);
+      resize: none;
+      overflow: hidden;
+    }
+
+    /* No box around the file picker, only its button. Keyboard focus is shown on the button. */
+    input[type="file"] {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+    }
+
+    ::file-selector-button {
+      margin: 0 var(--space-md) 0 0;
+    }
+
+    input:focus-visible::file-selector-button {
+      box-shadow: inset 0 0 0 1px var(--focus);
     }
 
     /* Two flat sections on one surface, sharing one content column: the app, then the password generator. */
@@ -124,133 +257,28 @@
       padding: var(--space-xl) var(--space-lg) var(--space-2xl);
     }
 
-    .screen[hidden] {
-      display: none !important;
-    }
-
-    .main input,
-    .main textarea {
-      display: block;
-      width: 100%;
-      margin-bottom: var(--space-md);
-      padding: 0.6rem 0.75rem;
-      border: 1px solid var(--input-border);
-      font: inherit;
-      color: var(--text);
-      background: var(--input-bg);
-      transition:
-        border-color var(--transition),
-        box-shadow var(--transition);
-    }
-
-    .main input:focus,
-    .main textarea:focus {
-      outline: none;
-      border-color: var(--focus);
-      box-shadow: inset 0 0 0 1px var(--focus);
-    }
-
-    .main input::placeholder {
-      color: var(--text-muted);
-      opacity: 1;
-    }
-
-    /* No box around the file picker, only its button. Keyboard focus is shown on the button. */
-    .main input[type="file"] {
+    /* A fieldset, so that all its controls can be disabled at once. */
+    .screen {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+      min-width: 0;
+      margin: 0;
       padding: 0;
       border: 0;
-      background: transparent;
-      box-shadow: none;
-      cursor: pointer;
     }
 
-    .main input[type="file"]::file-selector-button {
-      margin: 0 var(--space-md) 0 0;
-      padding: 0.6rem 1rem;
-      border: 1px solid var(--focus);
-      background: transparent;
-      color: var(--focus);
-      font: inherit;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color var(--transition);
+    .screen[hidden] {
+      display: none;
     }
 
-    .main input[type="file"]:hover::file-selector-button {
-      background: var(--selection-bg);
-    }
-
-    .main input[type="file"]:focus-visible::file-selector-button {
-      box-shadow: inset 0 0 0 1px var(--focus);
-    }
-
-    .main textarea {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .main textarea.textarea-grow {
-      resize: none;
-      overflow: hidden;
-      min-height: calc(4 * 1.45em + 1.2rem);
-    }
-
-    .main button {
-      display: block;
-      width: 100%;
-      margin-bottom: var(--space-md);
-      padding: 0.62rem 1rem;
-      border: 1px solid var(--accent-border);
-      background: var(--accent);
-      color: var(--accent-text);
-      font: inherit;
-      font-weight: 500;
-      cursor: pointer;
-      transition:
-        background-color var(--transition),
-        border-color var(--transition);
-    }
-
-    .main button:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .main button:active:not(:disabled) {
-      background: var(--accent-active);
-    }
-
-    .main button:disabled {
-      border-color: var(--disabled-bg);
-      background: var(--disabled-bg);
-      color: var(--disabled-text);
-      cursor: not-allowed;
-    }
-
-    /* Outlined, like the file picker button: for actions that are not the main one on the screen. */
-    .main button.secondary {
-      border-color: var(--focus);
-      background: transparent;
-      color: var(--focus);
-    }
-
-    .main button.secondary:hover:not(:disabled),
-    .main button.secondary:active:not(:disabled) {
-      background: var(--selection-bg);
-    }
-
-    .main .file-info {
-      margin-bottom: var(--space-md);
-    }
-
-    .main .status {
-      min-height: 1.25rem;
-      margin-top: var(--space-xs);
-      margin-bottom: var(--space-md);
-      font-size: 13px;
+    .status {
       color: var(--status-error);
-      white-space: pre-wrap;
-      word-break: break-word;
+    }
+
+    .status,
+    .file-info {
+      overflow-wrap: anywhere;
     }
 
     /* ── Password generator section ── */
@@ -259,91 +287,37 @@
       border-top: 1px solid var(--rule);
     }
 
-    .generator .bar {
+    /* Sized in equal units: each charset 1, length 1, generate 2, output a full narrow row (3). */
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: start;
       max-width: var(--content-max);
       margin: 0 auto;
       padding: var(--space-lg);
     }
 
-    /* Sized in equal units: each charset 1, length 1, generate 2, output a full narrow row (3). */
-    .toolbar,
+    /* The group is only for screen readers, its buttons are laid out by the toolbar. */
     .charsets {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-sm);
-    }
-
-    .charsets,
-    .pwd-output {
-      grid-column: span 3;
-    }
-
-    .generate-btn {
-      grid-column: span 2;
-    }
-
-    /* From the full column width (--content-max) up, one row of 12 units with the output taking 6. */
-    @media (min-width: 36rem) {
-      .toolbar {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-      }
-
-      .pwd-output {
-        grid-column: span 6;
-      }
+      display: contents;
     }
 
     .toolbar button,
     .toolbar input {
-      width: 100%;
-      margin: 0;
-      padding: 0.5rem 0.25rem;
-      border: 1px solid var(--input-border);
-      font: inherit;
-      font-size: 13px;
-      transition:
-        background-color var(--transition),
-        border-color var(--transition),
-        color var(--transition);
+      padding-inline: 0;
     }
 
-    .toolbar button {
-      cursor: pointer;
-    }
-
-    .toolbar input {
+    .charsets button,
+    .pwd-length,
+    .pwd-output {
       font-family: var(--font-mono);
-      color: var(--text);
-      background: var(--input-bg);
-    }
-
-    .toolbar input:focus {
-      outline: none;
-      border-color: var(--focus);
-      box-shadow: inset 0 0 0 1px var(--focus);
-    }
-
-    .toolbar .charset-btn {
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      background: transparent;
-    }
-
-    .charset-btn:hover {
-      color: var(--text);
-      border-color: var(--text-muted);
-    }
-
-    .charset-btn[aria-pressed="true"] {
-      border-color: var(--accent-border);
-      background: var(--accent);
-      color: var(--accent-text);
+      text-align: center;
     }
 
     /* No spinner arrows: they would not fit a one-unit box. Arrow keys still step the value. */
     .pwd-length {
       appearance: textfield;
-      text-align: center;
     }
 
     .pwd-length::-webkit-inner-spin-button,
@@ -352,89 +326,82 @@
       margin: 0;
     }
 
-    .toolbar .generate-btn {
-      border-color: var(--accent-border);
-      background: var(--accent);
-      color: var(--accent-text);
-      font-weight: 500;
+    .generate-btn {
+      grid-column: span 2;
     }
 
-    .generate-btn:hover {
-      background: var(--accent-hover);
+    /* Plain text, as tall as a control even when empty. The border only aligns it with the buttons. */
+    .pwd-output {
+      grid-column: span 3;
+      min-height: calc(1.5em + 2 * var(--control-padding-block) + 2px);
+      padding-block: var(--control-padding-block);
+      border: 1px solid transparent;
+      overflow-wrap: anywhere;
+      cursor: pointer;
     }
 
-    .generate-btn:active {
-      background: var(--accent-active);
-    }
+    /* From the full column width (--content-max) up, one row of 10 units with the output taking 4. */
+    @media (min-width: 48rem) {
+      .toolbar {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
 
-    .toolbar .pwd-output {
-      padding-inline: 0.75rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pwd-status {
-      min-height: 1.1rem;
-      margin-top: var(--space-sm);
-      font-size: 12px;
-      color: var(--status-error);
+      .pwd-output {
+        grid-column: span 4;
+      }
     }
   </style>
 </head>
 
 <body>
   <div class="main">
-    <div class="screen" id="screen-1" data-screen="1">
+    <fieldset class="screen" data-screen="1">
       <button type="button" id="btn-open">Decrypt</button>
       <button type="button" id="btn-new">New</button>
-    </div>
+    </fieldset>
 
-    <div class="screen" id="screen-2" data-screen="2" hidden>
-      <input type="file" id="open-file" aria-label="Encrypted file">
+    <fieldset class="screen" data-screen="2" hidden>
+      <input type="file" id="open-file" autocomplete="off" aria-label="Encrypted file">
       <input type="password" id="open-password" autocomplete="off" aria-label="Password" placeholder="Password">
 
       <button type="button" id="open-decrypt-btn">Decrypt</button>
       <div class="status" id="open-status" aria-live="polite"></div>
-    </div>
+    </fieldset>
 
-    <div class="screen" id="screen-3" data-screen="3" hidden>
-      <textarea id="edit-plaintext" class="textarea-grow" rows="4" autocomplete="off"></textarea>
+    <fieldset class="screen" data-screen="3" hidden>
+      <textarea id="edit-plaintext" rows="4" autocomplete="off" aria-label="Text"></textarea>
 
       <button type="button" id="edit-save-btn">Next</button>
       <div class="status" id="edit-status" aria-live="polite"></div>
-    </div>
+    </fieldset>
 
-    <div class="screen" id="screen-4" data-screen="4" hidden>
+    <fieldset class="screen" data-screen="4" hidden>
       <input type="password" id="set-password" autocomplete="off" aria-label="Password" placeholder="Password">
       <input type="password" id="set-password-confirm" autocomplete="off" aria-label="Confirm password"
         placeholder="Confirm password">
 
       <button type="button" id="set-encrypt-btn">Encrypt and download</button>
       <div class="status" id="set-status" aria-live="polite"></div>
-    </div>
+    </fieldset>
 
-    <div class="screen" id="screen-5" data-screen="5" hidden>
+    <fieldset class="screen" data-screen="5" hidden>
       <div class="file-info" id="output-info"></div>
 
       <button type="button" class="secondary" id="download-btn">Download again</button>
-    </div>
+    </fieldset>
   </div>
   <div class="generator">
-    <div class="bar">
-      <div class="toolbar">
-        <div class="charsets" role="group" aria-label="Character sets">
-          <button type="button" class="charset-btn" data-charset="lower" aria-pressed="true">a-z</button>
-          <button type="button" class="charset-btn" data-charset="upper" aria-pressed="true">A-Z</button>
-          <button type="button" class="charset-btn" data-charset="digits" aria-pressed="true">0-9</button>
-        </div>
-        <input type="number" id="pwd-length" class="pwd-length" min="1" max="128" step="1" value="16"
-          inputmode="numeric" autocomplete="off" aria-label="Password length">
-        <button type="button" class="generate-btn" id="pwd-generate-btn">Generate</button>
-        <input type="text" id="pwd-output" class="pwd-output" readonly autocomplete="off" spellcheck="false"
-          aria-label="Generated password">
+    <div class="toolbar">
+      <div class="charsets" role="group" aria-label="Character sets">
+        <button type="button" class="secondary" data-charset="lower" aria-pressed="true">a-z</button>
+        <button type="button" class="secondary" data-charset="upper" aria-pressed="true">A-Z</button>
+        <button type="button" class="secondary" data-charset="digits" aria-pressed="true">0-9</button>
       </div>
-      <div id="pwd-status" class="pwd-status" aria-live="polite"></div>
+      <input type="number" id="pwd-length" class="pwd-length" min="1" max="128" step="1" value="24"
+        inputmode="numeric" autocomplete="off" aria-label="Password length">
+      <!-- autocomplete: otherwise Firefox keeps the button disabled across a refresh. -->
+      <button type="button" class="generate-btn" id="pwd-generate-btn" autocomplete="off">Generate</button>
+      <div id="pwd-output" class="pwd-output" translate="no"></div>
     </div>
   </div>
 
@@ -691,11 +658,10 @@
       upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
       digits: '0123456789',
     };
-    const pwdCharsetBtns = document.querySelectorAll('.charset-btn');
+    const pwdCharsetBtns = document.querySelectorAll('[data-charset]');
     const pwdLength = document.getElementById('pwd-length');
     const pwdGenerateBtn = document.getElementById('pwd-generate-btn');
     const pwdOutput = document.getElementById('pwd-output');
-    const pwdStatus = document.getElementById('pwd-status');
 
     function selectedCharset() {
       let charset = '';
@@ -723,24 +689,18 @@
     for (const btn of pwdCharsetBtns) {
       btn.addEventListener('click', () => {
         btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+        pwdGenerateBtn.disabled = !selectedCharset();
       });
     }
 
     pwdLength.addEventListener('change', readPwdLength);
 
     pwdGenerateBtn.addEventListener('click', () => {
-      const charset = selectedCharset();
-      const length = readPwdLength();
-
-      if (!charset) {
-        pwdOutput.value = '';
-        pwdStatus.textContent = 'Select at least one character set.';
-        return;
-      }
-
-      pwdOutput.value = generatePassword(charset, length);
-      pwdStatus.textContent = '';
+      pwdOutput.textContent = generatePassword(selectedCharset(), readPwdLength());
     });
+
+    // One click or tap selects the whole password, ready to copy.
+    pwdOutput.addEventListener('click', () => getSelection().selectAllChildren(pwdOutput));
 
     function fitTextarea(ta) {
       ta.style.height = 'auto';
@@ -753,12 +713,6 @@
       el.textContent = message || '';
     }
 
-    function resetState() {
-      state.password = '';
-      state.plaintext = '';
-      state.encrypted_output = null;
-      state.output_filename = '';
-    }
 
     function showScreen(n) {
       state.screen = n;
@@ -767,18 +721,12 @@
         el.hidden = Number(el.dataset.screen) !== n;
       }
 
+
       if (n === 3) {
         editPlaintext.value = state.plaintext;
         fitTextarea(editPlaintext);
         // A decrypted file keeps its password, so there is no password screen next.
         editSaveBtn.textContent = state.password ? 'Encrypt and download' : 'Next';
-        setStatusEl(editStatus, '');
-      }
-
-      if (n === 4) {
-        setPassword.value = '';
-        setPasswordConfirm.value = '';
-        setStatusEl(setStatus, '');
       }
 
       if (n === 5) {
@@ -813,8 +761,10 @@
       state.encrypted_output = encrypted;
       // Lowercase only: Windows filenames are case-insensitive.
       state.output_filename = generatePassword(PWD_CHARSETS.lower + PWD_CHARSETS.digits, 8) + '.bin';
+      // Forget the secrets, including what is still in the fields of hidden screens.
       state.plaintext = '';
       state.password = '';
+      editPlaintext.value = '';
       setPassword.value = '';
       setPasswordConfirm.value = '';
       showScreen(5);
@@ -833,27 +783,43 @@
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     }
 
-    async function runBusy(button, fn) {
-      button.disabled = true;
+    // Disables the button's whole screen and shows busyText on the button while fn runs.
+    async function runBusy(button, busyText, fn) {
+      const screen = button.closest('.screen');
+      const focused = document.activeElement;
+      const text = button.textContent;
+
+      screen.disabled = true;
+      button.textContent = busyText;
       try {
         await fn();
       } finally {
-        button.disabled = false;
+        screen.disabled = false;
+        button.textContent = text;
+        // Disabling dropped the focus. Does nothing if the screen is hidden by now.
+        focused.focus();
       }
     }
 
-    btnOpen.addEventListener('click', () => {
-      setStatusEl(openStatus, '');
-      showScreen(2);
-    });
+    function clickOnEnter(input, button) {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          button.click();
+        }
+      });
+    }
 
-    btnNew.addEventListener('click', () => {
-      resetState();
-      showScreen(3);
-    });
+    clickOnEnter(openPassword, openDecryptBtn);
+    clickOnEnter(setPassword, setEncryptBtn);
+    clickOnEnter(setPasswordConfirm, setEncryptBtn);
+    clickOnEnter(pwdLength, pwdGenerateBtn);
+
+    // There is no way back between screens: refreshing the page is the reset.
+    btnOpen.addEventListener('click', () => showScreen(2));
+    btnNew.addEventListener('click', () => showScreen(3));
 
     openDecryptBtn.addEventListener('click', () => {
-      runBusy(openDecryptBtn, async () => {
+      runBusy(openDecryptBtn, 'Decrypting…', async () => {
         setStatusEl(openStatus, '');
 
         const file = openFile.files[0];
@@ -882,13 +848,12 @@
     });
 
     editSaveBtn.addEventListener('click', () => {
-      runBusy(editSaveBtn, async () => {
+      runBusy(editSaveBtn, 'Encrypting…', async () => {
         setStatusEl(editStatus, '');
 
         try {
           const text = editPlaintext.value;
           const bytes = plaintextToValidatedBytes(text);
-          state.plaintext = text;
 
           if (state.password) {
             const encrypted = await encrypt(state.password, bytes);
@@ -896,6 +861,7 @@
             return;
           }
 
+          state.plaintext = text;
           showScreen(4);
         } catch (err) {
           setStatusEl(editStatus, err.message);
@@ -904,7 +870,7 @@
     });
 
     setEncryptBtn.addEventListener('click', () => {
-      runBusy(setEncryptBtn, async () => {
+      runBusy(setEncryptBtn, 'Encrypting…', async () => {
         setStatusEl(setStatus, '');
 
         try {
