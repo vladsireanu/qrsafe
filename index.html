@@ -32,7 +32,6 @@
     @media (prefers-color-scheme: light) {
       :root {
         --bg: #eaf0fb;
-        --rule: #b9c7e6;
         --text: #0f1f47;
         --text-muted: #47588a;
 
@@ -63,7 +62,6 @@
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0c1c40;
-        --rule: #1f3566;
         --text: #dfe6f5;
         --text-muted: #9fb0d0;
 
@@ -283,16 +281,13 @@
 
     /* ── Password generator section ── */
 
-    .generator {
-      border-top: 1px solid var(--rule);
-    }
-
     /* Sized in equal units: each charset 1, length 1, generate 2, output a full narrow row (3). */
     .toolbar {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-sm);
       align-items: start;
+      width: 100%;
       max-width: var(--content-max);
       margin: 0 auto;
       padding: var(--space-lg);
@@ -337,7 +332,6 @@
       padding-block: var(--control-padding-block);
       border: 1px solid transparent;
       overflow-wrap: anywhere;
-      cursor: pointer;
     }
 
     /* From the full column width (--content-max) up, one row of 10 units with the output taking 4. */
@@ -361,7 +355,8 @@
     </fieldset>
 
     <fieldset class="screen" data-screen="2" hidden>
-      <input type="file" id="open-file" autocomplete="off" aria-label="Encrypted file">
+      <input type="file" id="open-file" accept=".bin,application/octet-stream" autocomplete="off"
+        aria-label="Encrypted file">
       <input type="password" id="open-password" autocomplete="off" aria-label="Password" placeholder="Password">
 
       <button type="button" id="open-decrypt-btn">Decrypt</button>
@@ -390,19 +385,17 @@
       <button type="button" class="secondary" id="download-btn">Download again</button>
     </fieldset>
   </div>
-  <div class="generator">
-    <div class="toolbar">
-      <div class="charsets" role="group" aria-label="Character sets">
-        <button type="button" class="secondary" data-charset="lower" aria-pressed="true">a-z</button>
-        <button type="button" class="secondary" data-charset="upper" aria-pressed="true">A-Z</button>
-        <button type="button" class="secondary" data-charset="digits" aria-pressed="true">0-9</button>
-      </div>
-      <input type="number" id="pwd-length" class="pwd-length" min="1" max="128" step="1" value="24"
-        inputmode="numeric" autocomplete="off" aria-label="Password length">
-      <!-- autocomplete: otherwise Firefox keeps the button disabled across a refresh. -->
-      <button type="button" class="generate-btn" id="pwd-generate-btn" autocomplete="off">Generate</button>
-      <div id="pwd-output" class="pwd-output" translate="no"></div>
+  <div class="toolbar">
+    <div class="charsets" role="group" aria-label="Character sets">
+      <button type="button" class="secondary" data-charset="lower" aria-pressed="true">a-z</button>
+      <button type="button" class="secondary" data-charset="upper" aria-pressed="true">A-Z</button>
+      <button type="button" class="secondary" data-charset="digits" aria-pressed="true">0-9</button>
     </div>
+    <input type="number" id="pwd-length" class="pwd-length" min="1" max="128" step="1" value="24"
+      inputmode="numeric" autocomplete="off" aria-label="Password length">
+    <!-- autocomplete: otherwise Firefox keeps the button disabled across a refresh. -->
+    <button type="button" class="generate-btn" id="pwd-generate-btn" autocomplete="off">Generate</button>
+    <div id="pwd-output" class="pwd-output" translate="no"></div>
   </div>
 
   <script type="module">
@@ -698,9 +691,6 @@
     pwdGenerateBtn.addEventListener('click', () => {
       pwdOutput.textContent = generatePassword(selectedCharset(), readPwdLength());
     });
-
-    // One click or tap selects the whole password, ready to copy.
-    pwdOutput.addEventListener('click', () => getSelection().selectAllChildren(pwdOutput));
 
     function fitTextarea(ta) {
       ta.style.height = 'auto';
